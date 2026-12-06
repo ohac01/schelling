@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>סימולציית מודל שלינג</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+/* VOICE everyday, a study tool for a course unit
+   IDEA the chapter's own figure come alive: the same grid, circles and colours as figures X.1–X.3
+   PICTURE the board itself, large, with the segregation measure beside it
+   COLOUR warm paper ground, blue #2563a8 and red #c8463d residents, ink near-black
+   TYPE Assistant 800 for titles + Assistant for text (Hebrew)
+   LAYOUT laptop: board on the right, controls and measure on the left; phone: title, board, controls, measure */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#15171a);--paper:light-dark(#f7f5f1,#1e2125);--line:light-dark(#d6d1c8,#3a3e44);--ink:light-dark(#1d1d1b,#ecebe7);--mute:light-dark(#5f5c56,#a7a49e);--blue:light-dark(#2563a8,#5b9be0);--red:light-dark(#c8463d,#e7756c);--panel:light-dark(#ffffff,#1b1e22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip;direction:rtl;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin-inline:auto}
+h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.01em;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.board{position:relative;aspect-ratio:1/1;width:100%;background:var(--paper);border:1.5px solid var(--mute);border-radius:4px}
+.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{display:grid;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.panel h2{font-size:17px;margin:0 0 10px;font-weight:800}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big b{font-size:clamp(44px,6vw,60px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.big span{color:var(--mute)}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.meta div{background:var(--paper);border-radius:6px;padding:8px 10px}
+.meta small{display:block;color:var(--mute);font-size:13px}
+.meta strong{font-size:20px;font-variant-numeric:tabular-nums}
+.chart{position:relative;height:150px;margin-top:12px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+label{font-weight:600}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:6px 10px}
+.val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em}
+input[type=range]{flex:1;accent-color:var(--blue);height:44px;min-width:160px}
+.chips{display:flex;gap:6px}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hint{color:var(--mute);margin:0 0 12px;font-size:15px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip{min-height:36px;padding:4px 10px;font-size:14px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:10px}
+.chk input{width:18px;height:18px}
+.status{min-height:1.5em;color:var(--mute);margin-top:8px}
+.rules{margin:0;padding-inline-start:1.2em}
+.rules li{margin-bottom:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:8px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-inline-end:5px}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <h1>מודל ההפרדה של שלינג</h1>
+  <p class="lead">כל עיגול הוא תושב. בחרו סף העדפה ולחצו "הרצה". בכל סבב עוברים פעם אחת על כל התושבים, וכל תושב שאינו מרוצה עובר למשבצת ריקה שבה יהיה מרוצה. הסבבים ממשיכים עד שכל התושבים מרוצים.</p>
+  <div class="wrap">
+    <div>
+      <div class="board" id="board"><canvas id="cv" aria-label="לוח המודל"></canvas></div>
+      <div class="legend"><span><i class="dot" style="background:var(--blue)"></i>קבוצה א</span><span><i class="dot" style="background:var(--red)"></i>קבוצה ב</span></div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <h2>מדד הסגרגציה</h2>
+        <div class="big"><b id="seg">50%</b><span>מהשכנים של תושב ממוצע הם בני קבוצתו</span></div>
+        <div class="meta">
+          <div><small>תושבים לא מרוצים</small><strong id="unh">0</strong></div>
+          <div><small>סבבים</small><strong id="rnd">0</strong></div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <label for="th">סף ההעדפה</label>
+        <div class="row"><span class="val" id="thv">50%</span><input type="range" id="th" min="0" max="100" step="1" value="50" style="direction:ltr"></div>
+        <p class="hint" id="thtxt"></p>
+        <div class="btns">
+          <button class="main" id="run">הרצה</button>
+          <button id="step">סבב אחד</button>
+          <button id="fresh">פיזור אקראי חדש</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="mark">סימון תושבים לא מרוצים</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const N=30, VAC=0.10, $=id=>document.getElementById(id);
+let th=0.5, g=new Int8Array(N*N), g0, rounds=0, hist=[], timer=null;
+const cv=$('cv'), box=$('board');
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fresh(){
+  const ne=Math.round(N*N*VAC), occ=N*N-ne, a=[];
+  for(let k=0;k<ne;k++)a.push(0);
+  for(let k=0;k<occ;k++)a.push(k<occ/2?1:2);
+  g0=Int8Array.from(shuffle(a)); same();
+}
+function same(){stop();g=g0.slice();rounds=0;hist=[measure().seg];render('')}
+function nb(idx,c){
+  const i=Math.floor(idx/N), j=idx%N; let s=0,o=0;
+  for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){
+    if(!di&&!dj)continue; const a=i+di,b=j+dj;
+    if(a<0||b<0||a>=N||b>=N)continue; const v=g[a*N+b];
+    if(v){o++; if(v===c)s++}
+  }
+  return [s,o];
+}
+function happy(idx,c){const [s,o]=nb(idx,c);return o===0||s/o>=th-1e-9}
+function measure(){
+  let sum=0,n=0,u=0;
+  for(let k=0;k<N*N;k++){const c=g[k]; if(!c)continue; const [s,o]=nb(k,c); if(o){sum+=s/o;n++} if(!(o===0||s/o>=th-1e-9))u++}
+  return {seg:n?sum/n:0,unh:u};
+}
+function step(){
+  const done=new Uint8Array(N*N); let moved=0;
+  for(let k=0;k<N*N;k++){
+    const c=g[k]; if(!c||done[k]||happy(k,c))continue;
+    g[k]=0; const ki=Math.floor(k/N),kj=k%N; let best=-1,bd=1e9;
+    for(let e=0;e<N*N;e++){
+      if(g[e]||e===k)continue;
+      const d=Math.abs(Math.floor(e/N)-ki)+Math.abs(e%N-kj);
+      if(d<bd&&happy(e,c)){bd=d;best=e}
+    }
+    if(best>=0){g[best]=c;done[best]=1;moved++}else g[k]=c;
+  }
+  rounds++; hist.push(measure().seg); return moved;
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function color(v){const p=document.createElement('i');p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
+function draw(){
+  const W=box.clientWidth, dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr; cv.height=W*dpr; const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  const cs=W/N, blue=color('--blue'), red=color('--red'), line=color('--line'), ink=color('--ink');
+  x.clearRect(0,0,W,W); x.strokeStyle=line; x.lineWidth=.6; x.beginPath();
+  for(let k=1;k<N;k++){x.moveTo(k*cs,0);x.lineTo(k*cs,W);x.moveTo(0,k*cs);x.lineTo(W,k*cs)} x.stroke();
+  const mark=$('mark').checked;
+  for(let k=0;k<N*N;k++){const c=g[k]; if(!c)continue;
+    const cx=(N-1-k%N+.5)*cs, cy=(Math.floor(k/N)+.5)*cs;
+    x.fillStyle=c===1?blue:red; x.beginPath(); x.arc(cx,cy,cs*.4,0,7); x.fill();
+    if(mark&&!happy(k,c)){x.strokeStyle=ink;x.lineWidth=Math.max(1.5,cs*.12);x.beginPath();x.arc(cx,cy,cs*.4,0,7);x.stroke()}
+  }
+}
+function chart(){
+  const el=$('chart'), W=el.clientWidth, H=el.clientHeight, m={l:8,r:34,t:8,b:20};
+  const n=Math.max(10,hist.length-1), X=i=>m.l+(i/n)*(W-m.l-m.r), Y=v=>m.t+(1-(v-.4)/.6)*(H-m.t-m.b);
+  const pts=hist.map((v,i)=>`${X(i).toFixed(1)},${Y(Math.max(.4,v)).toFixed(1)}`).join(' ');
+  let grid=''; for(const v of[.5,.75,1]) grid+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-m.r+4}" y="${Y(v)+4}" font-size="12" fill="var(--mute)" text-anchor="start" direction="ltr">${v*100}%</text>`;
+  el.innerHTML=`<svg style="direction:ltr" aria-label="מדד הסגרגציה לאורך הסבבים">${grid}<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/><text x="${m.l}" y="${H-4}" font-size="12" fill="var(--mute)" text-anchor="start">סבבים →</text></svg>`;
+}
+function render(msg){
+  const m=measure(); $('seg').textContent=Math.round(m.seg*100)+'%'; $('unh').textContent=m.unh; $('rnd').textContent=rounds;
+  $('status').textContent=msg; draw(); chart();
+}
+function stop(){if(timer){clearInterval(timer);timer=null;$('run').textContent='הרצה'}}
+function tick(){const mv=step(); if(mv===0){rounds--;hist.pop()} if(mv===0||rounds>=300){stop();render(measure().unh?'אין לתושבים הלא מרוצים לאן לעבור. התהליך נעצר.':`כולם מרוצים. התהליך נעצר אחרי ${rounds} סבבים.`)}else render('')}
+$('run').onclick=()=>{if(timer){stop();return} $('run').textContent='עצירה'; tick(); if(timer===null&&$('run').textContent==='עצירה')timer=setInterval(tick,220)};
+$('step').onclick=()=>{stop();tick()};
+$('fresh').onclick=fresh;
+$('mark').onchange=draw;
+function setTh(v){th=v/100;$('th').value=v;$('thv').textContent=v+'%';$('thtxt').textContent=`תושב מרוצה אם לפחות ${v}% משכניו (במשבצות הצמודות לו) הם בני קבוצתו.`;render('')}
+$('th').oninput=e=>setTh(+e.target.value);
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setTh(+b.dataset.t));
+const ro=new ResizeObserver(()=>{draw();chart()}); ro.observe(box); ro.observe($('chart'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fresh();setTh(50);
+}
+</script>
+
+</body>
+</html>
