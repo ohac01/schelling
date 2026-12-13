@@ -43,7 +43,12 @@ label{font-weight:600}
 .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em}
 input[type=range]{width:100%;margin:0;accent-color:var(--blue);height:44px}
 .rng{flex:1;min-width:160px}
-.ends{display:flex;justify-content:space-between;direction:ltr;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-top:-6px}
+.ends{position:relative;height:16px;margin-top:-12px;direction:ltr;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.ends span{position:absolute;top:0;line-height:16px}
+.ends span:first-child{left:8px;transform:translateX(-50%)}
+.ends span:last-child{right:8px;transform:translateX(50%)}
+.row.th{align-items:flex-start}
+.row.th .val{font-size:32px;line-height:44px}
 .chips{display:flex;gap:6px}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hint{color:var(--mute);margin:0 0 12px;font-size:15px}
@@ -84,7 +89,7 @@ button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
       </div>
       <div class="panel">
         <label for="th">סף ההעדפה</label>
-        <div class="row"><span class="val" id="thv">50%</span><div class="rng"><input type="range" id="th" min="0" max="60" step="1" value="50" style="direction:ltr"><div class="ends"><span>0%</span><span>60%</span></div></div></div>
+        <div class="row th"><span class="val" id="thv">50%</span><div class="rng"><input type="range" id="th" min="0" max="60" step="1" value="50" style="direction:ltr"><div class="ends"><span>0%</span><span>60%</span></div></div></div>
         <p class="hint" id="thtxt"></p>
         <div class="btns">
           <button class="main" id="run">הרצה</button>
