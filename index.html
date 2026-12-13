@@ -41,7 +41,9 @@ h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacin
 label{font-weight:600}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:6px 10px}
 .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em}
-input[type=range]{flex:1;accent-color:var(--blue);height:44px;min-width:160px}
+input[type=range]{width:100%;margin:0;accent-color:var(--blue);height:44px}
+.rng{flex:1;min-width:160px}
+.ends{display:flex;justify-content:space-between;direction:ltr;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-top:-6px}
 .chips{display:flex;gap:6px}
 .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hint{color:var(--mute);margin:0 0 12px;font-size:15px}
@@ -82,7 +84,7 @@ button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
       </div>
       <div class="panel">
         <label for="th">סף ההעדפה</label>
-        <div class="row"><span class="val" id="thv">50%</span><input type="range" id="th" min="0" max="100" step="1" value="50" style="direction:ltr"></div>
+        <div class="row"><span class="val" id="thv">50%</span><div class="rng"><input type="range" id="th" min="0" max="60" step="1" value="50" style="direction:ltr"><div class="ends"><span>0%</span><span>60%</span></div></div></div>
         <p class="hint" id="thtxt"></p>
         <div class="btns">
           <button class="main" id="run">הרצה</button>
@@ -170,7 +172,7 @@ $('run').onclick=()=>{if(timer){stop();return} $('run').textContent='עצירה'
 $('step').onclick=()=>{stop();tick()};
 $('fresh').onclick=fresh;
 $('mark').onchange=draw;
-function setTh(v){th=v/100;$('th').value=v;$('thv').textContent=v+'%';$('thtxt').textContent=`תושב מרוצה אם לפחות ${v}% משכניו (במשבצות הצמודות לו) הם בני קבוצתו.`;render('')}
+function setTh(v){v=Math.max(0,Math.min(60,v));th=v/100;$('th').value=v;$('thv').textContent=v+'%';$('thtxt').textContent=`תושב מרוצה אם לפחות ${v}% משכניו (במשבצות הצמודות לו) הם בני קבוצתו.`;render('')}
 $('th').oninput=e=>setTh(+e.target.value);
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setTh(+b.dataset.t));
 const ro=new ResizeObserver(()=>{draw();chart()}); ro.observe(box); ro.observe($('chart'));
