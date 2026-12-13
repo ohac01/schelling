@@ -43,7 +43,7 @@ label{font-weight:600}
 .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em}
 input[type=range]{width:100%;margin:0;accent-color:var(--blue);height:44px}
 .rng{flex:1;min-width:160px}
-.ends{position:relative;height:16px;margin-top:-12px;direction:ltr;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.ends{position:relative;height:16px;margin-top:-18px;direction:ltr;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .ends span{position:absolute;top:0;line-height:16px}
 .ends span:first-child{left:8px;transform:translateX(-50%)}
 .ends span:last-child{right:8px;transform:translateX(50%)}
@@ -78,7 +78,7 @@ button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
     </div>
     <div class="side">
       <div class="panel">
-        <h2>מדד הסגרגציה</h2>
+        <h2>מדד ההפרדה</h2>
         <div class="big"><b id="seg">50%</b><span>מהשכנים של תושב ממוצע הם בני קבוצתו</span></div>
         <div class="meta">
           <div><small>תושבים לא מרוצים</small><strong id="unh">0</strong></div>
@@ -165,7 +165,7 @@ function chart(){
   const n=Math.max(10,hist.length-1), X=i=>m.l+(i/n)*(W-m.l-m.r), Y=v=>m.t+(1-(v-.4)/.6)*(H-m.t-m.b);
   const pts=hist.map((v,i)=>`${X(i).toFixed(1)},${Y(Math.max(.4,v)).toFixed(1)}`).join(' ');
   let grid=''; for(const v of[.5,.75,1]) grid+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-m.r+4}" y="${Y(v)+4}" font-size="12" fill="var(--mute)" text-anchor="start" direction="ltr">${v*100}%</text>`;
-  el.innerHTML=`<svg style="direction:ltr" aria-label="מדד הסגרגציה לאורך הסבבים">${grid}<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/><text x="${m.l}" y="${H-4}" font-size="12" fill="var(--mute)" text-anchor="start">סבבים →</text></svg>`;
+  el.innerHTML=`<svg style="direction:ltr" aria-label="מדד ההפרדה לאורך הסבבים">${grid}<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/><text x="${m.l}" y="${H-4}" font-size="12" fill="var(--mute)" text-anchor="start">סבבים →</text></svg>`;
 }
 function render(msg){
   const m=measure(); $('seg').textContent=Math.round(m.seg*100)+'%'; $('unh').textContent=m.unh; $('rnd').textContent=rounds;
