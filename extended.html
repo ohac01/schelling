@@ -74,10 +74,12 @@ button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
 .seg button{min-height:40px;font-size:15px;padding:6px 8px}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .lblA{color:var(--blue)}.lblB{color:var(--red)}
+.status{font-size:16px;font-weight:600;color:var(--ink)}
+.status.warn{background:light-dark(#fdf1df,#3a2e1c);border-radius:6px;padding:8px 10px}
 .back{font-size:17px;font-weight:600;margin:0}
 @media(min-width:860px) and (min-height:820px){.stick{position:sticky;top:16px}}
-.notes{margin-top:14px;color:var(--mute);font-size:14px}
-.notes h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
+.notes{margin-top:14px;color:var(--ink);font-size:16px}
+.notes h2{font-size:17px;margin:0 0 4px;color:var(--ink)}
 .notes ol{margin:0;padding-inline-start:1.2em}
 .notes li{margin-bottom:2px}
 .ctl .hint{margin:2px 0 0;font-size:14px}
@@ -225,12 +227,12 @@ function chart(){
   let grid=''; for(const v of[.5,.75,1]) grid+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W-m.r+4}" y="${Y(v)+4}" font-size="12" fill="var(--mute)" text-anchor="start" direction="ltr">${v*100}%</text>`;
   el.innerHTML=`<svg style="direction:ltr" aria-label="מדד ההפרדה לאורך הסבבים">${grid}<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/><text x="${m.l}" y="${H-4}" font-size="12" fill="var(--mute)" text-anchor="start">סבבים →</text></svg>`;
 }
-function render(msg){
+function render(msg,warn){
   const m=measure(); $('seg').textContent=Math.round(m.seg*100)+'%'; $('unh').textContent=m.unh; $('rnd').textContent=rounds;
-  $('status').textContent=msg; draw(); chart();
+  $('status').textContent=msg; $('status').classList.toggle('warn',!!warn); draw(); chart();
 }
 function stop(){if(timer){clearInterval(timer);timer=null;$('run').textContent='הרצה'}}
-function tick(){const mv=step(); if(mv===0){rounds--;hist.pop()} if(mv===0||rounds>=300){stop();render(measure().unh?'אין לתושבים הלא מרוצים לאן לעבור. התהליך נעצר.':`כולם מרוצים. התהליך נעצר אחרי ${rounds} סבבים.`)}else render('')}
+function tick(){const mv=step(); if(mv===0){rounds--;hist.pop()} if(mv===0||rounds>=300){stop();render(measure().unh?'ההרצה נעצרה, כי לתושבים הלא מרוצים אין משבצת ריקה שבה יהיו מרוצים (ראו הערה 2).':`כולם מרוצים. התהליך נעצר אחרי ${rounds} סבבים.`,!!measure().unh)}else render('')}
 $('run').onclick=()=>{if(timer){stop();return} $('run').textContent='עצירה'; tick(); if(timer===null&&$('run').textContent==='עצירה')timer=setInterval(tick,220)};
 $('step').onclick=()=>{stop();tick()};
 $('fresh').onclick=fresh;
