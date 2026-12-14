@@ -133,11 +133,11 @@ button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
         </div>
         <div class="ctl">
           <label for="ratio">חלקה של קבוצה א באוכלוסייה</label>
-          <div class="row"><span class="val" id="ratiov">50%</span><div class="rng"><input type="range" id="ratio" min="50" max="80" step="5" value="50" style="direction:ltr"><div class="ends"><span>50%</span><span>80%</span></div></div></div>
+          <div class="row"><span class="val" id="ratiov">50%</span><div class="rng"><input type="range" id="ratio" min="50" max="75" step="5" value="50" style="direction:ltr"><div class="ends"><span>50%</span><span>75%</span></div></div></div>
         </div>
         <div class="ctl">
           <label for="vac">אחוז המשבצות הריקות</label>
-          <div class="row"><span class="val" id="vacv">10%</span><div class="rng"><input type="range" id="vac" min="5" max="30" step="5" value="10" style="direction:ltr"><div class="ends"><span>5%</span><span>30%</span></div></div></div>
+          <div class="row"><span class="val" id="vacv">20%</span><div class="rng"><input type="range" id="vac" min="5" max="30" step="5" value="20" style="direction:ltr"><div class="ends"><span>5%</span><span>30%</span></div></div></div>
         </div>
         <div class="ctl">
           <label>מי נחשב שכן</label>
@@ -164,7 +164,7 @@ button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
 <script>
 {
 const N=30, $=id=>document.getElementById(id);
-let thr=[0,.5,.5], R=1, MV='near', VAC=.10, SHA=.5, g=new Int8Array(N*N), g0, rounds=0, hist=[], timer=null;
+let thr=[0,.5,.5], R=1, MV='near', VAC=.20, SHA=.5, g=new Int8Array(N*N), g0, rounds=0, hist=[], timer=null;
 const cv=$('cv'), box=$('board');
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
